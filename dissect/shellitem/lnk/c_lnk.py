@@ -163,7 +163,7 @@ typedef struct ITEMID {
 };
 
 typedef struct IDLIST {
-    ITEMID itemid_list;                         // An array of zero or more ItemID structures (section 2.2.2).
+    ITEMID itemid_list[];                       // An array of zero or more ItemID structures (section 2.2.2).
     uint16 terminalid;                          // A 16-bit, unsigned integer that indicates the end of the item IDs. This value MUST be zero.
 };
 
