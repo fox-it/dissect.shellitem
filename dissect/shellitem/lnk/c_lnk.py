@@ -102,14 +102,6 @@ typedef struct VOLUME_ID {
     char data[volumeid_size - 16];              // A buffer of data that contains the volume label of the drive as a string defined by the system default code page or Unicode characters, as specified by preceding fields. We minus 16 this to account for the red bytes beforehand
 };
 
-typedef struct NET_NAME {
-    char net_name[];                            // A NULL–terminated string, as defined by the system default code page, which specifies a server share path; for example, "\\\\server\\share".
-};
-
-typedef struct DEVICE_NAME {
-    char device_name[];                         // A NULL–terminated string, as defined by the system default code page, which specifies a device; for example, the drive letter "D:".
-};
-
 // TODO create unicode version
 typedef struct COMMON_NETWORK_RELATIVE_LINK_HEADER {
     uint32 common_network_relative_link_size;    // A 32-bit, unsigned integer that specifies the size, in bytes, of the CommonNetworkRelativeLink structure. This value MUST be greater than or equal to 0x00000014. All offsets specified in this structure MUST be less than this value, and all strings contained in this structure MUST fit within the extent defined by this size.
@@ -126,8 +118,8 @@ typedef struct COMMON_NETWORK_RELATIVE_LINK {
     uint32 net_name_offset;                      // A 32-bit, unsigned integer that specifies the location of the NetName field. This value is an offset, in bytes, from the start of the CommonNetworkRelativeLink structure.
     uint32 device_name_offset;                   // A 32-bit, unsigned integer that specifies the location of the DeviceName field. If the ValidDevice flag is set, this value is an offset, in bytes, from the start of the CommonNetworkRelativeLink structure; otherwise, this value MUST be zero.
     uint32 net_provider_type;                    // A 32-bit, unsigned integer that specifies the type of network provider. If the ValidNetType flag is set, this value MUST be one of the following; otherwise, this value MUST be ignored.
-    NET_NAME net_name;
-    DEVICE_NAME device_name;
+    char net_name[];                             // A NULL–terminated string, as defined by the system default code page, which specifies a server share path; for example, "\\\\server\\share".
+    char device_name[];                          // A NULL–terminated string, as defined by the system default code page, which specifies a device; for example, the drive letter "D:".
 };
 
 typedef struct LINK_INFO_FLAGS1 {
