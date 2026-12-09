@@ -33,8 +33,8 @@ def test_xp_remote_lnk_file(xp_remote_lnk_file: Path) -> None:
     assert flags & c_lnk.LINK_FLAGS.has_link_target_idlist
     idlist = lnk_file.target_idlist.idlist
     assert len(idlist.itemid_list) == 9
-    assert idlist.terminalid == b"\x00\x00"
-    assert all(entry.itemid_size == len(entry.dumps()) for entry in idlist.itemid_list)
+    assert idlist.terminalid == 0
+    assert all(entry.itemid_size == len(bytes(entry)) for entry in idlist.itemid_list)
 
     assert flags & c_lnk.LINK_FLAGS.has_link_info
     link_info = lnk_file.linkinfo.link_info
@@ -54,7 +54,7 @@ def test_xp_remote_lnk_file(xp_remote_lnk_file: Path) -> None:
     )
     assert common_network_relative_link.net_name_offset == 0x14
     assert common_network_relative_link.device_name_offset == 0x0
-    assert common_network_relative_link.device_name.device_name == b""
+    assert common_network_relative_link.device_name == b""
     assert common_network_relative_link.net_provider_type == 0x20000
     assert common_network_relative_link.net_name == b"\\\\ALS-FICHIERS3\\QUALIT\xc9"
     assert link_info.common_path_suffix == b"Archives\\M\xe9thodologie WAS\\Norme de d\xe9veloppement JAVA.doc"
@@ -87,8 +87,8 @@ def test_xp_remote_lnk_dir(xp_remote_lnk_dir: Path) -> None:
     assert flags & c_lnk.LINK_FLAGS.has_link_target_idlist
     idlist = lnk_file.target_idlist.idlist
     assert len(idlist.itemid_list) == 7
-    assert idlist.terminalid == b"\x00\x00"
-    assert all(entry.itemid_size == len(entry.dumps()) for entry in idlist.itemid_list)
+    assert idlist.terminalid == 0
+    assert all(entry.itemid_size == len(bytes(entry)) for entry in idlist.itemid_list)
 
     assert flags & c_lnk.LINK_FLAGS.has_link_info
     link_info = lnk_file.linkinfo.link_info
@@ -109,7 +109,7 @@ def test_xp_remote_lnk_dir(xp_remote_lnk_dir: Path) -> None:
 
     assert common_network_relative_link.net_name_offset == 0x14
     assert common_network_relative_link.device_name_offset == 0x0
-    assert common_network_relative_link.device_name.device_name == b""
+    assert common_network_relative_link.device_name == b""
     assert common_network_relative_link.net_provider_type == 0x20000
     assert common_network_relative_link.net_name == b"\\\\ALS-FICHIERS3\\QUALIT\xc9"
     assert link_info.common_path_suffix == b"GMAldheris"
@@ -135,8 +135,8 @@ def test_win7_local_lnk_dir(win7_local_lnk_dir: Path) -> None:
     assert flags & c_lnk.LINK_FLAGS.has_link_target_idlist
     idlist = lnk_file.target_idlist.idlist
     assert len(idlist.itemid_list) == 4
-    assert idlist.terminalid == b"\x00\x00"
-    assert all(entry.itemid_size == len(entry.dumps()) for entry in idlist.itemid_list)
+    assert idlist.terminalid == 0
+    assert all(entry.itemid_size == len(bytes(entry)) for entry in idlist.itemid_list)
 
     assert flags & c_lnk.LINK_FLAGS.has_link_info
     link_info = lnk_file.linkinfo.link_info
@@ -164,7 +164,7 @@ def test_win7_local_lnk_dir(win7_local_lnk_dir: Path) -> None:
 
     assert common_network_relative_link.net_name_offset == 0x14
     assert common_network_relative_link.device_name_offset == 0x0
-    assert common_network_relative_link.device_name.device_name == b""
+    assert common_network_relative_link.device_name == b""
     assert common_network_relative_link.net_provider_type == 0x20000
     assert common_network_relative_link.net_name == b"\\\\NETBOOK\\Users"
 

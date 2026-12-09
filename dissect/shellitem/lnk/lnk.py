@@ -78,7 +78,7 @@ class LnkExtraData:
             if block_name == "VISTA_AND_ABOVE_IDLIST_PROPS":
                 struct = LnkTargetIdList(BytesIO(block_data), read_size)
             else:
-                struct = c_lnk.typedefs[block_name](block_data)
+                struct = c_lnk.resolve(block_name)(block_data)
 
             if block_name == "PROPERTY_STORE_PROPS":
                 # TODO implement actual serialized property parsing
@@ -86,7 +86,7 @@ class LnkExtraData:
                 struct.format_id = guid
 
             elif block_name == "TRACKER_PROPS":
-                for name in struct.fields:
+                for name in struct.__members__:
                     if "droid" in name:
                         guid = self._parse_guid(getattr(struct, name))
                         setattr(struct, name, guid)
@@ -172,9 +172,15 @@ class LnkStringData:
             size = size * 2
             data = fh.read(size).decode("utf-16")
         else:
-            data = fh.read(size)
+            data = fh.read(size).decode("utf-8")
 
-        return c_lnk.STRING_DATA(character_count=size, string=data)
+        # Putting the data directly into c_lnk.STRING_DATA causes some isses
+        # So we create a separate instance of it and assign its attributes
+        result = c_lnk.STRING_DATA()
+        result.character_count = size
+        result.string = data
+
+        return result
 
     def __getattr__(self, attr: str) -> Any:
         try:
@@ -252,18 +258,18 @@ class LnkInfo:
             header = c_lnk.COMMON_NETWORK_RELATIVE_LINK_HEADER(buff.read(20))
             flags = header.common_network_relative_link_flags
 
+            name_type = c_lnk.char[None]
+
             if flags & c_lnk.COMMON_NETWORK_RELATIVE_LINK_FLAGS.valid_device:
                 offset = buff.seek(start_common_network_relative_link + header.device_name_offset)
-                device_name = c_lnk.DEVICE_NAME(buff.read())
-                read_size = len(device_name.dumps())
-                device_name = device_name.device_name
+                device_name = name_type(buff)
+                read_size = len(bytes(device_name))
                 buff.seek(offset + read_size)
 
             if flags & c_lnk.COMMON_NETWORK_RELATIVE_LINK_FLAGS.valid_net_type:
                 offset = buff.seek(start_common_network_relative_link + header.net_name_offset)
-                net_name = c_lnk.NET_NAME(buff.read())
-                read_size = len(net_name.dumps())
-                net_name = net_name.net_name
+                net_name = name_type(buff)
+                read_size = len(bytes(net_name))
                 buff.seek(offset + read_size)
 
             common_network_relative_link = c_lnk.COMMON_NETWORK_RELATIVE_LINK(
